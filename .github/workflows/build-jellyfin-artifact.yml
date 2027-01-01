@@ -12,6 +12,7 @@ permissions:
 jobs:
   build-chrome:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
 
@@ -29,6 +30,9 @@ jobs:
 
       - name: Build Chrome ZIP
         run: bun run zip:chrome
+
+      - name: Verify Chrome ZIP
+        run: unzip -t dist/*-chrome.zip
 
       - name: Upload Chrome ZIP
         uses: actions/upload-artifact@v4
