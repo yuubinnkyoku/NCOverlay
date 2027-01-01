@@ -1,0 +1,8 @@
+.NCOverlay-Capture {
+  *:has(> .videoPlayerContainer) {
+    & ~ *,
+    & > *:not(.videoPlayerContainer) {
+      display: none !important;
+    }
+  }
+}

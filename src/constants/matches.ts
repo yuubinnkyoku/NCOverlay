@@ -15,5 +15,8 @@ export const MATCHES: Record<VodKey, string[]> = {
   nhkOne: ['https://www.web.nhk/*'],
   nhkOndemand: ['https://www.nhk-ondemand.jp/goods/*'],
   tver: ['https://tver.jp/*'],
+  // Jellyfin は自宅サーバでドメイン不定のため /web/ パスで拾い、
+  // content script 側でログイン情報の有無により判定する
+  jellyfin: ['*://*/web/*', '*://*/*/web/*'],
   _local: [],
 }
