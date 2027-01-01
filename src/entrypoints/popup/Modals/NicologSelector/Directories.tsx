@@ -65,7 +65,7 @@ export function Directories({
             setDirectoryName(directory.name)
 
             setTimeout(
-              (elm) => {
+              (elm: HTMLElement) => {
                 elm.scrollIntoView({
                   behavior: 'instant',
                   block: 'start',
