@@ -109,7 +109,7 @@ async function fetchItem(): Promise<JellyfinItem | null> {
     const deviceId = localStorage.getItem('_deviceId2')?.trim()
     if (!deviceId) {
       sessionDebug = 'sessions: _deviceId2 なし'
-      debugBadge(`NCO jellyfin: ${sessionDebug}`)
+      logDebug(`NCO jellyfin: ${sessionDebug}`)
       return null
     }
     const res = await fetch(
@@ -117,7 +117,7 @@ async function fetchItem(): Promise<JellyfinItem | null> {
       { headers }
     )
     sessionDebug = `sessions ${res.status}`
-    debugBadge(`NCO jellyfin: ${sessionDebug}`)
+    logDebug(`NCO jellyfin: ${sessionDebug}`)
     if (!res.ok) return null
 
     const sessions = (await res.json()) as JellyfinSession[]
@@ -126,7 +126,7 @@ async function fetchItem(): Promise<JellyfinItem | null> {
       (s) => s.UserId === server.UserId && s.NowPlayingItem?.Name
     )
     sessionDebug = `sessions ${res.status}/${sessions.length}, device ${deviceMatches.length}, mine ${mine.length}`
-    debugBadge(`NCO jellyfin: ${sessionDebug}, title=${document.title}`)
+    logDebug(`NCO jellyfin: ${sessionDebug}, title=${document.title}`)
     return mine[0]?.NowPlayingItem ?? null
   } catch (err) {
     sessionDebug = 'item/session 取得例外'
@@ -195,22 +195,14 @@ function buildInput(item: JellyfinItem): string | null {
   return `${item.SeriesName}${season}${episode} ${name}`
 }
 
-function debugBadge(text: string) {
-  let el = document.getElementById('nco-jellyfin-debug')
-  if (!el) {
-    el = document.createElement('div')
-    el.id = 'nco-jellyfin-debug'
-    el.style.cssText =
-      'position:fixed;left:8px;bottom:8px;z-index:99999;background:rgba(0,0,0,.8);color:#0f0;font-size:12px;padding:4px 8px;border-radius:4px;max-width:90vw;word-break:break-all'
-    document.body.appendChild(el)
-  }
-  el.textContent = text
+function logDebug(text: string) {
+  logger.log(text)
 }
 
 async function main() {
-  debugBadge('NCO jellyfin: start')
+  logDebug('NCO jellyfin: start')
   if (!(await checkVodEnable(vod))) {
-    debugBadge('NCO jellyfin: vod disabled')
+    logDebug('NCO jellyfin: vod disabled')
     return
   }
   // ドメイン不定のため matches は /web/ パスで広く拾い、
@@ -220,10 +212,10 @@ async function main() {
     await new Promise((r) => setTimeout(r, 2000))
   }
   if (!getServer()) {
-    debugBadge('NCO jellyfin: no credentials')
+    logDebug('NCO jellyfin: no credentials')
     return
   }
-  debugBadge('NCO jellyfin: watching')
+  logDebug('NCO jellyfin: watching')
 
   logger.log('vod', vod)
 
@@ -246,7 +238,7 @@ async function main() {
 
       const input = item ? buildInput(item) : null
       if (!input) {
-        debugBadge(
+        logDebug(
           `NCO jellyfin: no item, ${sessionDebug}, title=${document.title}`
         )
         return null
@@ -254,7 +246,7 @@ async function main() {
 
       logger.log('jellyfin item', item)
       logger.log('input', input)
-      debugBadge(`NCO jellyfin: ${input} | ${sessionDebug}`)
+      logDebug(`NCO jellyfin: ${input} | ${sessionDebug}`)
       logger.log('duration', duration)
 
       return { input, duration }
@@ -282,7 +274,7 @@ async function main() {
       )
 
       if (video) {
-        debugBadge('NCO jellyfin: video found')
+        logDebug('NCO jellyfin: video found')
         await patcher.setVideo(video)
       }
     }
