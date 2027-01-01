@@ -72,8 +72,8 @@ async function main() {
       case 'instance':
         let ncoId: number | undefined
 
-        let intervalId: NodeJS.Timeout
-        let timeoutId: NodeJS.Timeout
+        let intervalId: ReturnType<typeof setInterval>
+        let timeoutId: ReturnType<typeof setTimeout>
 
         function dispose() {
           logger.log('dispose()')
