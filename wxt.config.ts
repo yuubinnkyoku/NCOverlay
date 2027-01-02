@@ -51,7 +51,7 @@ export default defineConfig({
     return {
       name: displayName,
       // Jellyfin fork revision, so existing locally signed installs can update.
-      ...(browser === 'chrome' ? { version: '3.40.11.1' } : {}),
+      ...(browser === 'chrome' ? { version: '3.40.11.2' } : {}),
       description,
       default_locale: 'ja',
       homepage_url: GITHUB_URL,

@@ -32,6 +32,7 @@ export interface NCOPatcherInit {
 
 export interface NCOPatcherFunctions {
   getCurrentTime?: () => number
+  expandCanvasWidth?: boolean
 }
 
 export class NCOPatcher {
@@ -228,5 +229,8 @@ export class NCOPatcher {
     })
 
     this.#init.appendCanvas(this.#nco.video, this.#nco.canvas)
+    if (this.#functions?.expandCanvasWidth) {
+      this.#nco.renderer.observeCanvasSize()
+    }
   }
 }

@@ -257,7 +257,7 @@ async function main() {
         video.parentElement
       container?.appendChild(canvas)
     },
-  })
+  }, { expandCanvasWidth: true })
 
   const obs_config: MutationObserverInit = {
     childList: true,

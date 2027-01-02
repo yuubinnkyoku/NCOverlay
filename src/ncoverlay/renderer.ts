@@ -18,6 +18,8 @@ interface NiconiCommentsOptions
 export class NCORenderer {
   #video: HTMLVideoElement
   #canvas: HTMLCanvasElement
+  #canvasResizeObserver: ResizeObserver | null = null
+  #canvasResizeTimer: ReturnType<typeof setTimeout> | null = null
 
   #niconicomments: NiconiComments | null = null
   #threads: ThreadsV1.Thread[] | null = null
@@ -54,10 +56,10 @@ export class NCORenderer {
     this.getCurrentTime = getCurrentTime ?? (() => this.#video.currentTime)
   }
 
-  #createCanvas() {
+  #createCanvas(width = 1920) {
     const canvas = document.createElement('canvas')
     canvas.classList.add('NCOverlay-Canvas')
-    canvas.width = 1920
+    canvas.width = width
     canvas.height = 1080
 
     return canvas
@@ -74,7 +76,54 @@ export class NCORenderer {
     this.#canvas = canvas
   }
 
+  /** Match wide player boxes at a fixed logical height, without stretching text.
+   * The comment engine supports an extended horizontal viewport natively.
+   * Only VOD integrations that opt in call this method.
+   */
+  observeCanvasSize() {
+    const parent = this.#canvas.parentElement
+    if (!parent || this.#canvasResizeObserver) return
+
+    const resize = () => {
+      const width = this.#getCanvasWidth()
+      if (width === this.#canvas.width) return
+      if (this.#threads) {
+        this.reload()
+      } else {
+        this.#canvas.width = width
+      }
+    }
+
+    this.#canvasResizeObserver = new ResizeObserver(() => {
+      // Coalesce fullscreen/orientation transition frames.
+      if (this.#canvasResizeTimer !== null) {
+        clearTimeout(this.#canvasResizeTimer)
+      }
+      this.#canvasResizeTimer = setTimeout(() => {
+        this.#canvasResizeTimer = null
+        resize()
+      }, 150)
+    })
+    this.#canvasResizeObserver.observe(parent)
+    resize()
+  }
+
+  #getCanvasWidth() {
+    if (!this.#canvasResizeObserver) return 1920
+    const { width, height } = this.#canvas.getBoundingClientRect()
+    if (width <= 0 || height <= 0) return this.#canvas.width
+    // Preserve the original 16:9 stage on taller/narrower displays.
+    // Cap extreme temporary/aspect ratios to avoid oversize GPU textures.
+    return Math.min(4096, Math.max(1920, Math.round((1080 * width) / height)))
+  }
+
   dispose() {
+    this.#canvasResizeObserver?.disconnect()
+    this.#canvasResizeObserver = null
+    if (this.#canvasResizeTimer !== null) {
+      clearTimeout(this.#canvasResizeTimer)
+      this.#canvasResizeTimer = null
+    }
     this.clear()
 
     this.#options = null
@@ -153,7 +202,7 @@ export class NCORenderer {
     this.#niconicomments = null
 
     if (this.#threads) {
-      this.#replaceCanvas(this.#createCanvas())
+      this.#replaceCanvas(this.#createCanvas(this.#getCanvasWidth()))
 
       this.#niconicomments = new NiconiComments(this.#canvas, this.#threads, {
         mode: 'html5',
@@ -237,7 +286,7 @@ export class NCORenderer {
 
         try {
           data = await sendExtensionMessage('bg:captureTab', {
-            rect: getObjectFitRect(true, this.#canvas, 1920, 1080),
+            rect: getObjectFitRect(true, this.#canvas, this.#canvas.width, this.#canvas.height),
             scale: window.devicePixelRatio,
             format,
           })
