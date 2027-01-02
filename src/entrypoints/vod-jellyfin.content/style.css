@@ -6,3 +6,53 @@
     }
   }
 }
+
+.nco-jellyfin-pip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  border: 0;
+  background: transparent;
+  padding: .55em;
+  min-width: 40px;
+  min-height: 40px;
+  cursor: pointer;
+}
+.nco-jellyfin-pip[aria-pressed="true"] {
+  color: #00a4dc;
+}
+.nco-jellyfin-pip-video {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.nco-jellyfin-pip-fallback {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 25;
+  color: white;
+  background: #0008;
+  border-radius: 6px;
+}
+/* Keep fallback affordance out of the picture while the OSD is hidden. */
+body:has(.videoOsdBottom.hide) .nco-jellyfin-pip-fallback,
+body:has(.videoOsdBottom.hidden) .nco-jellyfin-pip-fallback {
+  visibility: hidden;
+}
+.nco-jellyfin-pip-error {
+  position: absolute;
+  top: 60px;
+  right: 12px;
+  z-index: 26;
+  color: white;
+  background: #000c;
+  padding: .5em;
+  border-radius: 6px;
+  pointer-events: none;
+}

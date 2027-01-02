@@ -7,6 +7,8 @@ import { logger } from '@/utils/logger'
 import { checkVodEnable } from '@/utils/extension/checkVodEnable'
 import { NCOPatcher } from '@/ncoverlay/patcher'
 
+import { JellyfinCommentPiP } from './pip'
+
 import './style.css'
 
 const vod: VodKey = 'jellyfin'
@@ -263,9 +265,16 @@ async function main() {
     childList: true,
     subtree: true,
   }
+  let pip: JellyfinCommentPiP | null = null
+  const attachPiP = () => {
+    const nco = patcher.nco
+    if (nco) pip = new JellyfinCommentPiP(nco.renderer)
+  }
   const scan = async () => {
     if (patcher.nco) {
-      if (!patcher.nco.video.isConnected) {
+      if (!patcher.nco.video.isConnected || !location.hash.startsWith('#/video')) {
+        pip?.dispose()
+        pip = null
         await patcher.dispose()
       }
     } else if (location.hash.startsWith('#/video')) {
@@ -276,6 +285,7 @@ async function main() {
       if (video) {
         logDebug('NCO jellyfin: video found')
         await patcher.setVideo(video)
+        attachPiP()
       }
     }
   }
@@ -283,6 +293,7 @@ async function main() {
     obs.disconnect()
     try {
       await scan()
+      pip?.mountControls()
     } finally {
       obs.observe(document.body, obs_config)
     }

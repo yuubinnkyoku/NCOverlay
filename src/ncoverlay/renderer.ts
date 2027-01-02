@@ -226,6 +226,11 @@ export class NCORenderer {
     this.#niconicomments?.drawCanvas(vpos)
   }
 
+  /** Exact media timestamp and synchronous rendering for local PiP capture. */
+  renderForPiP() {
+    this.#niconicomments?.drawCanvas(Math.max((this.getCurrentTime() - this.#offset) * 100, 0), true)
+  }
+
   rerender() {
     this.updateTime()
     this.render()
